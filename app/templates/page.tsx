@@ -1,5 +1,6 @@
 import { ensureMigrated, getDb } from "@/lib/db/client";
 import TemplateEditor from "@/components/TemplateEditor";
+import { PageHeader } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -21,19 +22,31 @@ export default async function TemplatesPage() {
   }>;
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Mẫu email</h1>
-      <p className="text-sm text-slate-500">
-        5 mẫu đã duyệt, xoay theo thứ tự 1 → 2 → 4 → 5 → 6 (không có mẫu 03 — Lee đã xoá).
-        Tắt “Active” để bỏ 1 mẫu khỏi vòng xoay mà không cần xoá.
-      </p>
+    <div className="space-y-5">
+      <PageHeader
+        title="Mẫu email"
+        sub={
+          <>
+            5 mẫu đã duyệt, xoay theo thứ tự{" "}
+            <b className="text-slate-700">1 → 2 → 4 → 5 → 6</b> (không có mẫu 03 — Lee
+            đã xoá). Tắt “Active” để bỏ 1 mẫu khỏi vòng xoay mà không cần xoá.
+          </>
+        }
+        actions={
+          <span className="badge badge-blue px-3 py-1 text-[13px]">
+            {templates.length} mẫu
+          </span>
+        }
+      />
       {templates.map((t) => (
         <TemplateEditor key={t.id} template={t} />
       ))}
       {templates.length === 0 && (
-        <p className="text-sm text-slate-500">
-          Chưa có mẫu nào — mẫu sẽ tự seed khi app kết nối Turso lần đầu.
-        </p>
+        <div className="card p-8 text-center">
+          <p className="text-sm text-slate-500">
+            Chưa có mẫu nào — mẫu sẽ tự seed khi app kết nối Turso lần đầu.
+          </p>
+        </div>
       )}
     </div>
   );

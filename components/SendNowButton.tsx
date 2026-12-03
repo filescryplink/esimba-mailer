@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui";
 
 export default function SendNowButton({ disabled }: { disabled: boolean }) {
   const [busy, setBusy] = useState(false);
@@ -25,14 +26,15 @@ export default function SendNowButton({ disabled }: { disabled: boolean }) {
 
   return (
     <div>
-      <button
-        onClick={run}
-        disabled={busy || disabled}
-        className="rounded bg-[#0876ce] px-4 py-2 font-semibold text-white disabled:opacity-50"
-      >
-        {busy ? "Đang gửi… (đừng đóng trang)" : "📨 Gửi ngay 1 đợt"}
+      <button onClick={run} disabled={busy || disabled} className="btn btn-primary">
+        <Icon name="plane" className="h-4 w-4" />
+        {busy ? "Đang gửi… (đừng đóng trang)" : "Gửi ngay 1 đợt"}
       </button>
-      {result && <p className="mt-2 text-sm text-slate-600">{result}</p>}
+      {result && (
+        <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
+          {result}
+        </p>
+      )}
     </div>
   );
 }

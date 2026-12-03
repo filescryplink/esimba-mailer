@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui";
 
 export default function PauseToggle({
   paused,
@@ -30,13 +31,12 @@ export default function PauseToggle({
       <button
         onClick={() => save({ paused: !paused })}
         disabled={busy}
-        className={`rounded px-4 py-2 font-semibold text-white disabled:opacity-50 ${
-          paused ? "bg-green-600" : "bg-amber-600"
-        }`}
+        className={`btn ${paused ? "btn-success" : "btn-warn"}`}
       >
-        {paused ? "▶️ Tiếp tục gửi" : "⏸️ Tạm dừng gửi"}
+        <Icon name={paused ? "play" : "pause"} className="h-4 w-4" />
+        {paused ? "Tiếp tục gửi" : "Tạm dừng gửi"}
       </button>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm text-slate-700">
         Giới hạn/ngày:
         <input
           type="number"
@@ -44,12 +44,13 @@ export default function PauseToggle({
           max={100}
           value={limit}
           onChange={(e) => setLimit(Number(e.target.value))}
-          className="w-20 rounded border border-slate-300 px-2 py-1"
+          aria-label="Giới hạn gửi mỗi ngày"
+          className="input w-20 px-2 py-1.5 text-center tabular-nums"
         />
         <button
           onClick={() => save({ daily_limit: limit })}
           disabled={busy}
-          className="rounded bg-slate-700 px-3 py-1.5 text-white disabled:opacity-50"
+          className="btn btn-dark btn-sm"
         >
           Lưu
         </button>

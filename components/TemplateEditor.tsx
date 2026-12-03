@@ -21,6 +21,7 @@ export default function TemplateEditor({ template }: { template: Template }) {
   const [html, setHtml] = useState(template.html_body);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [ok, setOk] = useState(false);
   const router = useRouter();
 
   async function patch(body: Record<string, unknown>) {
@@ -33,75 +34,103 @@ export default function TemplateEditor({ template }: { template: Template }) {
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
-      setMsg(`❌ ${data.error ?? "Lưu thất bại."}`);
+      setOk(false);
+      setMsg(data.error ?? "Lưu thất bại.");
       return false;
     }
-    setMsg("✅ Đã lưu.");
+    setOk(true);
+    setMsg("Đã lưu.");
     router.refresh();
     return true;
   }
 
+  const active = template.is_active === 1;
+
   return (
-    <div className="rounded-lg bg-white p-4 shadow">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="font-semibold">
-            {template.rotation_order}. {template.name}{" "}
-            <span className="text-xs font-normal text-slate-400">({template.slug})</span>
-          </h2>
-          <p className="text-sm text-slate-500">Tiêu đề: {template.subject}</p>
+    <div className="card card-hover p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0876ce] to-[#054a8a] text-base font-bold text-white shadow-sm">
+            {template.rotation_order}
+          </span>
+          <div className="min-w-0">
+            <h2 className="font-semibold text-slate-900">
+              {template.name}{" "}
+              <span className="text-xs font-normal text-slate-400">({template.slug})</span>
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              Tiêu đề: <span className="text-slate-700">{template.subject}</span>
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {active ? (
+                <span className="badge badge-green">Đang dùng trong vòng xoay</span>
+              ) : (
+                <span className="badge badge-slate">Tạm tắt khỏi vòng xoay</span>
+              )}
+              <span className="badge badge-blue">Thứ tự xoay: {template.rotation_order}</span>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1 text-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-700">
             <input
               type="checkbox"
-              checked={template.is_active === 1}
+              checked={active}
               disabled={busy}
               onChange={(e) => patch({ is_active: e.target.checked ? 1 : 0 })}
+              className="h-4 w-4 accent-[#0876ce]"
             />
             Active (dùng trong vòng xoay)
           </label>
           <button
             onClick={() => setShowPreview(!showPreview)}
-            className="rounded border border-slate-300 px-3 py-1.5 text-sm"
+            className="btn btn-secondary btn-sm"
           >
             {showPreview ? "Ẩn xem trước" : "Xem trước"}
           </button>
-          <button
-            onClick={() => setOpen(!open)}
-            className="rounded bg-slate-700 px-3 py-1.5 text-sm text-white"
-          >
+          <button onClick={() => setOpen(!open)} className="btn btn-dark btn-sm">
             {open ? "Đóng" : "Sửa"}
           </button>
         </div>
       </div>
 
       {showPreview && (
-        <div className="mt-3 rounded border border-slate-200 p-3">
-          <div dangerouslySetInnerHTML={{ __html: template.html_body }} />
+        <div className="mt-4 overflow-hidden rounded-xl border border-slate-200">
+          <div className="border-b border-slate-100 bg-slate-50 px-3 py-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Xem trước email
+          </div>
+          <div className="bg-white p-4">
+            <div dangerouslySetInnerHTML={{ __html: template.html_body }} />
+          </div>
         </div>
       )}
 
       {open && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-4 space-y-4 border-t border-slate-100 pt-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">Tiêu đề</label>
+            <label htmlFor={`subject-${template.id}`} className="label">
+              Tiêu đề
+            </label>
             <input
+              id={`subject-${template.id}`}
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="input w-full"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">Nội dung HTML</label>
+            <label htmlFor={`html-${template.id}`} className="label">
+              Nội dung HTML
+            </label>
             <textarea
+              id={`html-${template.id}`}
               value={html}
               onChange={(e) => setHtml(e.target.value)}
               rows={12}
-              className="w-full rounded border border-slate-300 px-3 py-2 font-mono text-xs"
+              className="input w-full font-mono text-xs leading-relaxed"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={async () => {
                 const ok = await patch({
@@ -117,13 +146,23 @@ export default function TemplateEditor({ template }: { template: Template }) {
                 if (ok) setOpen(false);
               }}
               disabled={busy}
-              className="rounded bg-[#0876ce] px-4 py-2 font-semibold text-white disabled:opacity-50"
+              className="btn btn-primary"
             >
               Lưu thay đổi
             </button>
+            {msg && (
+              <p
+                className={`rounded-lg px-3 py-2 text-sm ${
+                  ok
+                    ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border border-red-200 bg-red-50 text-red-700"
+                }`}
+              >
+                {msg}
+              </p>
+            )}
           </div>
-          {msg && <p className="text-sm text-slate-600">{msg}</p>}
-          <p className="text-xs text-slate-500">
+          <p className="rounded-lg bg-[#f0f6ff] px-3 py-2 text-xs leading-relaxed text-slate-500">
             Lưu ý: đừng ghi % hoa hồng cố định và đừng ghi “eSIM đầu tiên miễn phí” — chỉ giữ
             đúng nội dung Lee đã duyệt.
           </p>

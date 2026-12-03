@@ -8,6 +8,7 @@ export default function CampaignForm() {
   const [dailyLimit, setDailyLimit] = useState(90);
   const [rotation, setRotation] = useState(true);
   const [msg, setMsg] = useState("");
+  const [ok, setOk] = useState(false);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
 
@@ -27,56 +28,68 @@ export default function CampaignForm() {
     const data = await res.json();
     setBusy(false);
     if (!res.ok) {
-      setMsg(`❌ ${data.error ?? "Tạo thất bại."}`);
+      setOk(false);
+      setMsg(data.error ?? "Tạo thất bại.");
       return;
     }
-    setMsg("✅ Đã tạo chiến dịch. Bấm “Kích hoạt” để cron bắt đầu gửi.");
+    setOk(true);
+    setMsg("Đã tạo chiến dịch. Bấm “Kích hoạt” để cron bắt đầu gửi.");
     setName("");
     router.refresh();
   }
 
   return (
-    <form onSubmit={submit} className="rounded-lg bg-white p-4 shadow">
-      <h2 className="mb-3 font-semibold">Tạo chiến dịch mới</h2>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="block">
-          <span className="mb-1 block text-sm">Tên chiến dịch *</span>
+    <form onSubmit={submit} className="card p-5">
+      <h2 className="section-title">Tạo chiến dịch mới</h2>
+      <p className="section-sub">
+        Chiến dịch mới bắt đầu ở trạng thái nháp — kích hoạt để cron bắt đầu gửi.
+      </p>
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="block min-w-64 flex-1">
+          <span className="label">Tên chiến dịch *</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
             placeholder="vd: Mời đối tác đợt 1 — Hà Nội"
-            className="w-80 rounded border border-slate-300 px-3 py-2"
+            className="input w-full"
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm">Giới hạn/ngày (10–100)</span>
+          <span className="label">Giới hạn/ngày (10–100)</span>
           <input
             type="number"
             min={10}
             max={100}
             value={dailyLimit}
             onChange={(e) => setDailyLimit(Number(e.target.value))}
-            className="w-24 rounded border border-slate-300 px-3 py-2"
+            className="input w-28 text-center tabular-nums"
           />
         </label>
-        <label className="flex items-center gap-2 pb-2 text-sm">
+        <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
           <input
             type="checkbox"
             checked={rotation}
             onChange={(e) => setRotation(e.target.checked)}
+            className="h-4 w-4 accent-[#0876ce]"
           />
           Xoay mẫu 1→2→4→5→6
         </label>
-        <button
-          type="submit"
-          disabled={busy || !name.trim()}
-          className="rounded bg-[#0876ce] px-4 py-2 font-semibold text-white disabled:opacity-50"
-        >
+        <button type="submit" disabled={busy || !name.trim()} className="btn btn-primary">
           Tạo chiến dịch
         </button>
       </div>
-      {msg && <p className="mt-2 text-sm text-slate-600">{msg}</p>}
+      {msg && (
+        <p
+          className={`mt-3 rounded-lg px-3 py-2 text-sm ${
+            ok
+              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          {msg}
+        </p>
+      )}
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { ensureMigrated, getDb, getSetting } from "@/lib/db/client";
 import CampaignForm from "@/components/CampaignForm";
 import CampaignActions from "@/components/CampaignActions";
+import { PageHeader, ProgressBar, StatusPill } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -18,36 +19,41 @@ export default async function CampaignsPage() {
   const activeId = await getSetting("active_campaign_id");
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Chiến dịch</h1>
-      <p className="text-sm text-slate-500">
-        Chỉ 1 chiến dịch active tại 1 thời điểm — kích hoạt chiến dịch mới sẽ tự tạm dừng
-        chiến dịch đang chạy. Cron 08:00 giờ VN gửi theo chiến dịch đang active.
-      </p>
+    <div className="space-y-5">
+      <PageHeader
+        title="Chiến dịch"
+        sub="Chỉ 1 chiến dịch active tại 1 thời điểm — kích hoạt chiến dịch mới sẽ tự tạm dừng chiến dịch đang chạy. Cron 08:00 giờ VN gửi theo chiến dịch đang active."
+        actions={
+          <span className="badge badge-blue px-3 py-1 text-[13px]">
+            {rows.length} chiến dịch
+          </span>
+        }
+      />
       <CampaignForm />
-      <div className="space-y-3">
+      <div className="space-y-4">
         {rows.map((c) => {
           const total = Number(c.total_target ?? 0);
           const sent = Number(c.sent_count ?? 0);
           const pct = total > 0 ? Math.round((sent / total) * 100) : 0;
           const isActive = String(activeId) === String(c.id) && c.status === "active";
           return (
-            <div key={String(c.id)} className="rounded-lg bg-white p-4 shadow">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-semibold">
-                    {String(c.name)}{" "}
-                    {isActive && (
-                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
-                        ĐANG CHẠY
-                      </span>
-                    )}
+            <div key={String(c.id)} className="card card-hover p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
+                    {String(c.name)}
+                    {isActive && <span className="badge badge-green">ĐANG CHẠY</span>}
                   </h2>
-                  <p className="text-sm text-slate-500">
-                    Trạng thái: {STATUS_LABEL[String(c.status)] ?? String(c.status)} · Giới hạn{" "}
-                    {String(c.daily_limit)}/ngày · Xoay mẫu:{" "}
-                    {c.rotation_enabled ? "bật" : "tắt"} · Khung giờ {String(c.window_start)}–
-                    {String(c.window_end)} (giờ VN)
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
+                    <StatusPill
+                      status={String(c.status)}
+                      label={STATUS_LABEL[String(c.status)] ?? String(c.status)}
+                    />
+                    <span>
+                      Giới hạn {String(c.daily_limit)}/ngày · Xoay mẫu:{" "}
+                      {c.rotation_enabled ? "bật" : "tắt"} · Khung giờ{" "}
+                      {String(c.window_start)}–{String(c.window_end)} (giờ VN)
+                    </span>
                   </p>
                 </div>
                 <CampaignActions
@@ -56,17 +62,23 @@ export default async function CampaignsPage() {
                   isActive={isActive}
                 />
               </div>
-              <div className="mt-3 h-3 w-full overflow-hidden rounded bg-slate-200">
-                <div className="h-full bg-[#0876ce]" style={{ width: `${pct}%` }} />
+              <div className="mt-4">
+                <ProgressBar pct={pct} />
+                <p className="mt-2 text-sm text-slate-500">
+                  Đã gửi{" "}
+                  <b className="text-slate-700 tabular-nums">
+                    {sent}/{total}
+                  </b>{" "}
+                  ({pct}%)
+                </p>
               </div>
-              <p className="mt-1 text-sm text-slate-500">
-                Đã gửi {sent}/{total} ({pct}%)
-              </p>
             </div>
           );
         })}
         {rows.length === 0 && (
-          <p className="text-sm text-slate-500">Chưa có chiến dịch nào.</p>
+          <div className="card p-8 text-center">
+            <p className="text-sm text-slate-500">Chưa có chiến dịch nào.</p>
+          </div>
         )}
       </div>
     </div>

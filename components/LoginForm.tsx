@@ -31,21 +31,31 @@ export default function LoginForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
       <div>
-        <label className="mb-1 block text-sm font-medium">Mật khẩu quản trị</label>
+        <label htmlFor="admin-password" className="label">
+          Mật khẩu quản trị
+        </label>
         <input
+          id="admin-password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded border border-slate-300 px-3 py-2"
+          className="input w-full py-2.5"
           placeholder="Nhập ADMIN_PASSWORD"
           autoFocus
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700"
+        >
+          {error}
+        </p>
+      )}
       <button
         type="submit"
         disabled={busy || !password}
-        className="w-full rounded bg-[#0876ce] px-4 py-2 font-semibold text-white disabled:opacity-50"
+        className="btn btn-primary w-full py-2.5"
       >
         {busy ? "Đang đăng nhập…" : "Đăng nhập"}
       </button>

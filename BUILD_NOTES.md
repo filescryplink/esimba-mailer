@@ -88,3 +88,32 @@ Chưa push GitHub, chưa deploy — chỉ build + verify local.
 - Webhook Resend: sau khi deploy, nhớ tạo webhook trên Resend trỏ về
   `/api/webhooks/resend` để bounce tự cập nhật (nếu không, bounce chỉ biết khi
   Lee kiểm tra tay).
+
+## Cập nhật giao diện (2026-12-03, theo yêu cầu "update giao diện đẹp" của Lee)
+Chỉ đổi styling/layout, không đổi chức năng, API, DB hay logic gửi:
+- Theme ESIMBA trong `app/globals.css` (Tailwind 4 `@theme`): xanh `#0876ce` /
+  `#0755a0` / `#f0f6ff`, font hệ thống, class dùng chung `.btn` (primary/dark/
+  success/warn/secondary/danger/ghost), `.input`, `.card`, `.badge-*`, bảng
+  `.table-*` — nút và ô nhập nhất quán toàn app, có focus ring.
+- App shell mới (`components/Sidebar.tsx` + `app/layout.tsx`): sidebar trái
+  desktop (logo ESIMBA Mailer, nav Dashboard / Liên hệ / Mẫu email / Chiến dịch
+  với trạng thái active, nút Đăng xuất ở đáy), mobile thành top bar + nav cuộn
+  ngang. Trang login tự lo toàn màn hình.
+- `components/ui.tsx` (mới): `StatusPill` (pill màu theo trạng thái + chấm màu),
+  `ProgressBar` (gradient xanh), `StatCard` (icon SVG + số lớn), `PageHeader`,
+  icon SVG nội bộ (không emoji làm icon).
+- Dashboard: 4 thẻ số liệu có icon, thêm thẻ "Hạn mức gửi hôm nay" với thanh
+  tiến độ, cảnh báo tạm dừng kiểu banner, đợt gửi tiếp theo đánh số thứ tự,
+  lịch sử gửi dùng status pill.
+- Liên hệ: dropzone CSV viền đứt nét tông xanh, xem trước bằng badge đếm
+  (Tổng/Mới/Trùng/Sai/Bị chặn) + pill từng dòng, form lọc có label, bảng có
+  header sticky + status pill, phân trang dạng nút.
+- Mẫu email: thẻ mẫu có huy hiệu số thứ tự xoay (gradient xanh), badge
+  Active/Thứ tự xoay, xem trước có khung tiêu đề, form sửa dùng class chung.
+- Chiến dịch: thẻ có status pill + thanh tiến độ gradient, nút Kích hoạt
+  (xanh lá) / Tạm dừng (vàng) có icon.
+- Login: nền gradient xanh dương, thẻ trắng bo tròn + bóng đổ, input focus
+  ring xanh, lỗi hiển thị dạng alert đỏ.
+- Verify: `npx tsc --noEmit` sạch, `npm run build` PASS (21 routes), smoke test
+  production (DB file local): /login + 4 trang đều 200, chưa đăng nhập redirect
+  307, các khu vực mới render đúng. Chưa push GitHub, chưa deploy.

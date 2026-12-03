@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui";
 
 export default function CampaignActions({
   id,
@@ -28,18 +29,20 @@ export default function CampaignActions({
         <button
           onClick={() => act("activate")}
           disabled={busy}
-          className="rounded bg-green-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="btn btn-success btn-sm"
         >
-          ▶️ Kích hoạt
+          <Icon name="play" className="h-4 w-4" />
+          Kích hoạt
         </button>
       )}
       {isActive && (
         <button
           onClick={() => act("pause")}
           disabled={busy}
-          className="rounded bg-amber-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="btn btn-warn btn-sm"
         >
-          ⏸️ Tạm dừng
+          <Icon name="pause" className="h-4 w-4" />
+          Tạm dừng
         </button>
       )}
     </div>
