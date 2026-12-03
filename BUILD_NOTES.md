@@ -147,3 +147,17 @@ Chỉ đổi auth, không đổi tính năng khác:
   (DB file local, không cần key Google thật): /login 200 có nút Google (không
   còn ô mật khẩu), / chưa đăng nhập redirect 307, /api/auth/google redirect
   302 tới accounts.google.com, callback thiếu code → /login?error=….
+
+## Cập nhật giao diện trang đăng nhập (2026-12-03)
+- `/login` đổi sang layout chia đôi (split): desktop có panel thương hiệu trái
+  (gradient xanh đậm, họa tiết chấm + quầng sáng mờ chuyển động nhẹ, logo quả
+  địa cầu SVG, tiêu đề "eSIM du lịch quốc tế", 3 điểm tin cậy, dải số liệu
+  90 email/ngày · 5 mẫu thư · 08:00 gửi tự động); mobile xếp chồng, panel
+  thương hiệu gọn ở trên, thẻ đăng nhập ở dưới.
+- Thẻ đăng nhập: bo tròn 2xl, viền gradient trên cùng, nút Google trắng
+  full-width có bóng + hiệu ứng nâng khi hover, alert lỗi đỏ có icon,
+  ghi chú kèm icon khóa. Toàn bộ chữ tiếng Việt giữ nguyên, không đổi
+  flow/auth. Thêm animation `float-slow` vào `globals.css` (tôn trọng
+  prefers-reduced-motion). Verify: tsc sạch, build PASS, smoke test
+  /login 200 (có nút Google + ghi chú, không có ô password),
+  /login?error=not_allowed hiện đúng câu tiếng Việt, / redirect 307.

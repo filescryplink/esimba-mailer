@@ -134,3 +134,22 @@
     @apply px-4 py-2.5 text-sm text-slate-700;
   }
 }
+
+/* ---------- Hiệu ứng trang đăng nhập ---------- */
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.animate-float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow {
+    animation: none;
+  }
+}
