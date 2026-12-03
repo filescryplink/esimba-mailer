@@ -115,6 +115,12 @@ export async function ensureMigrated(): Promise<void> {
       }))
     );
   }
+  // Đổi tên ký trong mẫu đã seed: "Mr Ba" → "Lê Ba" (Lee chốt 2026-12-03).
+  // Chạy lại cũng an toàn: REPLACE không còn gì để đổi thì giữ nguyên.
+  await db.execute({
+    sql: `UPDATE templates SET html_body = REPLACE(html_body, 'Mr Ba', 'Lê Ba'), text_body = REPLACE(text_body, 'Mr Ba', 'Lê Ba')`,
+    args: [],
+  });
   migrated = true;
 }
 
