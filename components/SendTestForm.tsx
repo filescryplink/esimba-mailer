@@ -1,0 +1,54 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export default function SendTestForm() {
+  const [to, setTo] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+    const res = await fetch("/api/send-test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ to }),
+    });
+    const data = await res.json();
+    setMsg(
+      res.ok
+        ? `✅ Đã gửi thử tới ${to} (Resend id: ${data.resendId ?? "?"}). Kiểm tra hộp thư (cả Spam).`
+        : `❌ ${data.error ?? "Gửi thử thất bại."}`
+    );
+    setBusy(false);
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <input
+        type="email"
+        required
+        value={to}
+        onChange={(e) => setTo(e.target.value)}
+        placeholder="email-cua-ban@example.com"
+        className="w-72 rounded border border-slate-300 px-3 py-2"
+      />
+      <button
+        type="submit"
+        disabled={busy || !to}
+        className="rounded bg-slate-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
+      >
+        {busy ? "Đang gửi…" : "Gửi thử mẫu 1"}
+      </button>
+      {msg && <p className="w-full text-sm text-slate-600">{msg}</p>}
+      <p className="w-full text-xs text-slate-500">
+        Gửi thử vẫn tính vào giới hạn ngày hôm nay và được ghi log.
+      </p>
+    </form>
+  );
+}

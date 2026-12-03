@@ -1,0 +1,22 @@
+# Biến môi trường — KHÔNG commit file .env thật, chỉ commit .env.example
+.env
+.env.local
+.env.*.local
+
+# Dependencies & build
+node_modules/
+.next/
+out/
+dist/
+
+# Dữ liệu thật — KHÔNG BAO GIỜ commit danh sách email khách hàng
+*.csv
+!**/sample-contacts.csv
+seed-data/
+*.db
+*.db-shm
+*.db-wal
+
+# Hệ thống
+.DS_Store
+*.log
