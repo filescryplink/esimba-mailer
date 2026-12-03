@@ -7,8 +7,11 @@ gửi qua Resend API (fetch thuần, theo đúng pattern đã kiểm chứng tro
 Chưa push GitHub, chưa deploy — chỉ build + verify local.
 
 ### Tính năng
-- **Auth admin**: 1 mật khẩu (`ADMIN_PASSWORD`), session cookie httpOnly ký HMAC-SHA256,
-  middleware chặn mọi trang/API trừ `/login`, `/api/cron/*`, `/api/webhooks/*`.
+- **Auth admin**: đăng nhập Google OAuth, chỉ tài khoản trong `ADMIN_EMAILS`
+  (mặc định duy nhất breaths.bale@gmail.com); session cookie httpOnly ký
+  HMAC-SHA256 (khoá ký = `GOOGLE_CLIENT_SECRET`), middleware chặn mọi
+  trang/API trừ `/login`, `/api/auth/*`, `/api/cron/*`, `/api/webhooks/*`.
+  Đã bỏ hoàn toàn đăng nhập mật khẩu (`ADMIN_PASSWORD` không còn tồn tại).
 - **Dashboard**: tổng/chờ gửi/đã gửi/bounce/bị chặn, đã gửi hôm nay / giới hạn 90,
   chiến dịch đang chạy + tiến độ, 10 liên hệ tiếp theo, 20 lần gửi gần nhất,
   nút tạm dừng/tiếp tục, đổi daily limit (10–100), gửi ngay 1 đợt, gửi thử.
@@ -117,3 +120,30 @@ Chỉ đổi styling/layout, không đổi chức năng, API, DB hay logic gửi
 - Verify: `npx tsc --noEmit` sạch, `npm run build` PASS (21 routes), smoke test
   production (DB file local): /login + 4 trang đều 200, chưa đăng nhập redirect
   307, các khu vực mới render đúng. Chưa push GitHub, chưa deploy.
+
+## Đổi đăng nhập sang Google OAuth (2026-12-03, Lee chốt)
+Chỉ đổi auth, không đổi tính năng khác:
+- Xoá `app/api/auth/login/route.ts` và `components/LoginForm.tsx` (không còn
+  đăng nhập mật khẩu). `ADMIN_PASSWORD` bị xoá khỏi `.env.example` và README.
+- Mới: `lib/google.ts` (auth URL, đổi code → token, userinfo, allowlist) và
+  `GET /api/auth/google` (redirect tới accounts.google.com, `prompt=select_account`,
+  `scope=openid email profile`) + `GET /api/auth/google/callback` (verify state,
+  đổi code, kiểm tra `email_verified` + email trong `ADMIN_EMAILS`, cấp session
+  rồi redirect về `/`).
+- `lib/auth.ts`: khoá ký HMAC session đổi từ `ADMIN_PASSWORD` sang
+  `GOOGLE_CLIENT_SECRET` (bí mật có sẵn trên server); thêm state chống CSRF
+  `createOAuthState` / `verifyOAuthState` (nonce ngẫu nhiên, hết hạn 10 phút).
+- `middleware.ts`: `/api/auth/*` public (trước đây chỉ `/api/auth/login`).
+- Trang login chỉ còn nút "Đăng nhập bằng Google" (logo G SVG) + ghi chú
+  "Chỉ tài khoản breaths.bale@gmail.com được phép truy cập."; lỗi đăng nhập
+  hiển thị bằng tiếng Việt theo `?error=` (sai tài khoản, từ chối, hết hạn…).
+- `.env.example` mới: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+  `ADMIN_EMAILS` (mặc định `breaths.bale@gmail.com`),
+  `GOOGLE_REDIRECT_URI` (mặc định
+  `https://esimba-mailer.vercel.app/api/auth/google/callback` — URI này đang
+  được đăng ký trong Google Cloud Console, không đổi). README thêm mục 3b
+  hướng dẫn tạo OAuth client + test user.
+- Verify: `npx tsc --noEmit` sạch, `npm run build` PASS, smoke test production
+  (DB file local, không cần key Google thật): /login 200 có nút Google (không
+  còn ô mật khẩu), / chưa đăng nhập redirect 307, /api/auth/google redirect
+  302 tới accounts.google.com, callback thiếu code → /login?error=….

@@ -1,15 +1,20 @@
 /**
  * Session admin — HMAC-SHA256 qua Web Crypto API (chạy được cả ở
  * Node.js runtime lẫn Edge runtime của Next.js middleware).
- * Cookie: <timestamp>.<hmac(timestamp, ADMIN_PASSWORD)>, httpOnly, 7 ngày.
+ * Cookie: <timestamp>.<hmac(timestamp, GOOGLE_CLIENT_SECRET)>, httpOnly, 7 ngày.
+ *
+ * Đăng nhập bằng Google OAuth (chỉ tài khoản trong ADMIN_EMAILS) — xem
+ * lib/google.ts. GOOGLE_CLIENT_SECRET đồng thời là khoá ký session
+ * (bí mật, chỉ có trên server, ổn định) nên không cần biến riêng.
  */
 
 const COOKIE_NAME = "esimba_admin";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 ngày
+const OAUTH_STATE_TTL_MS = 10 * 60 * 1000; // 10 phút
 
 function secret(): string {
-  const s = process.env.ADMIN_PASSWORD;
-  if (!s) throw new Error("Thiếu ADMIN_PASSWORD — xem .env.example");
+  const s = process.env.GOOGLE_CLIENT_SECRET;
+  if (!s) throw new Error("Thiếu GOOGLE_CLIENT_SECRET — xem .env.example");
   return s;
 }
 
@@ -65,6 +70,32 @@ export async function sessionCookieHeader(): Promise<string> {
 
 export function clearSessionCookieHeader(): string {
   return `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
+}
+
+/**
+ * State chống CSRF cho luồng Google OAuth: <nonce>.<exp>.<hmac(nonce.exp)>
+ * nonce ngẫu nhiên 16 byte, exp = thời điểm hết hạn (ms).
+ */
+export async function createOAuthState(): Promise<string> {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  const nonce = Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  const payload = `${nonce}.${Date.now() + OAUTH_STATE_TTL_MS}`;
+  const sig = await hmacHex(payload);
+  return `${payload}.${sig}`;
+}
+
+export async function verifyOAuthState(
+  state: string | null
+): Promise<boolean> {
+  if (!state) return false;
+  const [nonce, exp, sig] = state.split(".");
+  if (!nonce || !exp || !sig || !/^\d+$/.test(exp)) return false;
+  if (Date.now() > Number(exp)) return false;
+  const expected = await hmacHex(`${nonce}.${exp}`);
+  return safeEqual(sig, expected);
 }
 
 export { COOKIE_NAME };

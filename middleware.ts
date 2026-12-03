@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 
 // Bảo vệ mọi trang/API, trừ: /login, /api/auth/*, /api/cron/*, /api/webhooks/*
-const PUBLIC_PATHS = ["/login", "/api/auth/login", "/api/cron", "/api/webhooks"];
+const PUBLIC_PATHS = ["/login", "/api/auth", "/api/cron", "/api/webhooks"];
 
 function isPublic(pathname: string): boolean {
   if (pathname === "/login") return true;

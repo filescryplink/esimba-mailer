@@ -56,11 +56,35 @@ Xem schema đầy đủ: `lib/db/schema.sql`.
 2. Framework: Next.js (tự nhận). **Environment Variables** — nhập đủ:
    - `RESEND_API_KEY`, `EMAIL_FROM` (`ESIMBA Travel <contact@esimba.online>`)
    - `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`
-   - `ADMIN_PASSWORD` (mật khẩu đăng nhập trang quản trị — đặt chuỗi dài, ngẫu nhiên)
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`
+     (`breaths.bale@gmail.com`) — xem mục 3b
    - `CRON_SECRET` (xem mục 5)
    - `RESEND_WEBHOOK_SECRET` (nếu đã tạo webhook)
    - `NEXT_PUBLIC_APP_URL` (URL Vercel sau deploy, vd `https://esimba-mailer.vercel.app`)
 3. **Deploy**. Lần deploy đầu app tự tạo bảng + seed mẫu.
+
+## 3b. Google OAuth — đăng nhập quản trị (breaths.bale@gmail.com)
+
+Đăng nhập bằng tài khoản Google, **không dùng mật khẩu** nữa
+(`ADMIN_PASSWORD` đã bỏ từ 2026-12-03). Chỉ email trong `ADMIN_EMAILS`
+(mặc định duy nhất `breaths.bale@gmail.com`) mới vào được; tài khoản
+Google khác đăng nhập xong cũng bị chặn ở màn hình đăng nhập.
+
+1. Mở https://console.cloud.google.com → chọn/tạo project → **APIs & Services**
+   → **OAuth consent screen** → User Type **External** → điền tên app
+   (ESIMBA Mailer), email hỗ trợ → **Audience** → thêm
+   `breaths.bale@gmail.com` vào **Test users** (khi app chưa publish, chỉ
+   test user mới đăng nhập được) → Save.
+2. **Credentials** → **Create Credentials** → **OAuth client ID** →
+   Application type **Web application** → tên `ESIMBA Mailer`.
+3. **Authorized redirect URIs** → Add URI, dán đúng chuỗi này:
+   `https://esimba-mailer.vercel.app/api/auth/google/callback`
+   (chạy local thì thêm `http://localhost:3000/api/auth/google/callback`
+   và đặt `GOOGLE_REDIRECT_URI` tương ứng).
+4. **Create** → copy **Client ID** → `GOOGLE_CLIENT_ID`,
+   **Client secret** → `GOOGLE_CLIENT_SECRET`.
+5. Nhập 2 biến + `ADMIN_EMAILS=breaths.bale@gmail.com` vào Vercel
+   (Project → Settings → Environment Variables) rồi **Redeploy**.
 
 ## 5. Cron — gửi tự động 08:00 giờ VN
 
@@ -113,7 +137,7 @@ mới/trùng/sai/bị chặn trước khi import).
 
 ## 7. Kiểm tra trước khi gửi thật
 
-1. Đăng nhập bằng `ADMIN_PASSWORD`.
+1. Đăng nhập bằng Google (tài khoản breaths.bale@gmail.com).
 2. Dashboard → **Gửi thử mẫu 1** tới email của chính mình → kiểm tra hộp thư
    (cả Spam). Gửi thử vẫn tính vào giới hạn ngày.
 3. Kích hoạt chiến dịch ở trang **Chiến dịch**.
@@ -165,7 +189,8 @@ app/                    Trang + API routes (Next.js App Router)
   templates/            Mẫu email
   campaigns/            Chiến dịch
   api/
-    auth/               Đăng nhập / đăng xuất (cookie httpOnly)
+    auth/               Đăng nhập Google OAuth (chỉ ADMIN_EMAILS) / đăng xuất
+                        (cookie httpOnly, ký HMAC bằng GOOGLE_CLIENT_SECRET)
     contacts/           List / thêm tay / import CSV (preview + import)
     templates/          Sửa mẫu, bật/tắt vòng xoay
     campaigns/          Tạo / kích hoạt / tạm dừng
@@ -178,7 +203,8 @@ lib/
   db/client.ts          Turso client + migrate + settings + daily counter
   db/schema.sql         Schema đầy đủ
   templates-seed.json   5 mẫu email đã duyệt (01, 02, 04, 05, 06)
-  auth.ts               Session cookie (HMAC-SHA256, httpOnly)
+  auth.ts               Session cookie (HMAC-SHA256, httpOnly) + state OAuth
+  google.ts             Google OAuth: auth URL, đổi code, userinfo, allowlist
   resend.ts             Gửi mail qua Resend API (fetch thuần)
   send-engine.ts        Engine gửi: pending-only, 1,5s/mail, dừng khi 429,
                         daily cap, xoay mẫu
